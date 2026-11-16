@@ -43,17 +43,47 @@ public class LightObserver implements IXposedHookLoadPackage {
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) {
         try {
-            if (lp == null || !"android".equals(lp.packageName)) return;
+            String pkg = lp == null ? null : lp.packageName;
+            String proc = lp == null ? null : lp.processName;
+            // 无条件留痕：无论后续是否匹配，都写一条到 LSPosed 日志和探针文件
+            XposedBridge.log("LightObs: enter pkg=" + pkg + " proc=" + proc);
+            probe("enter pkg=" + pkg + " proc=" + proc);
+
+            if (!isSystemServer(pkg, proc)) return;
+
             logFile = resolveLogFile();
-            write("=== observer start ===");
+            write("=== observer start pkg=" + pkg + " proc=" + proc + " ===");
 
             hookLightImpl(lp);
             hookHyperLightImpl(lp);
             hookHalProxy(lp);
 
             write("=== hooks installed ===");
+            XposedBridge.log("LightObs: hooks installed, log=" + logFile);
         } catch (Throwable t) {
             write("init failed: " + t);
+            try {
+                XposedBridge.log("LightObs: init failed " + t);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** system_server 在不同 LSPosed 版本里 packageName 可能是 android / system，进程名是 system_server */
+    private static boolean isSystemServer(String pkg, String proc) {
+        if ("android".equals(pkg) || "system".equals(pkg)) return true;
+        return proc != null && proc.contains("system_server");
+    }
+
+    private static void probe(String text) {
+        try {
+            FileOutputStream fos = new FileOutputStream("/data/local/tmp/lightobs_probe.txt", true);
+            try {
+                fos.write((TS.format(new Date()) + " " + text + "\n").getBytes(StandardCharsets.UTF_8));
+            } finally {
+                fos.close();
+            }
+        } catch (Throwable ignored) {
         }
     }
 
