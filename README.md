@@ -47,7 +47,7 @@
 ## 构建
 
 ```sh
-sh module/build.sh         # 需要 JDK、d8、aapt2、apksigner
+sh module/build.sh   # 需要 JDK、d8、aapt2、apksigner
 adb install -r build/etalight.apk
 ```
 

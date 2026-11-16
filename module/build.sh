@@ -8,7 +8,7 @@ AJ=$SDK/platforms/android-37.0/android.jar
 AAPT2=/opt/aapt2-wrapper
 ZIPALIGN=/usr/bin/zipalign
 APKSIGNER=/usr/bin/apksigner
-cd /workspace/lightenhance
+cd "$(dirname "$0")"
 
 rm -rf build
 mkdir -p build/stub build/classes build/dex
@@ -39,4 +39,4 @@ if [ ! -f ks.jks ]; then
 fi
 $APKSIGNER sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
     --out build/etalight.apk build/aligned.apk
-echo "OK: /workspace/lightenhance/build/etalight.apk  dex=$(stat -c %s build/dex/classes.dex) bytes"
+echo "OK: build/etalight.apk  dex=$(stat -c %s build/dex/classes.dex) bytes"
